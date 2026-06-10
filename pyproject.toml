@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gemini-calendar-voice-agent"
+version = "0.1.0"
+description = "A simple Gemini Live voice agent (calendar tools) plus a two-layer evaluation harness"
+requires-python = ">=3.10"
+dependencies = [
+    # Kept <2 so a single venv also satisfies pipecat-ai[google] (it pins google-genai<2).
+    # The text core only uses classic generate_content APIs, stable since google-genai 1.68.
+    "google-genai>=1.68,<2",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+# Owned eval layer (DeepEval). Install with:  pip install -e ".[eval]"
+eval = [
+    "deepeval>=2.0.0",
+    "pytest>=8.0.0",
+]
+# Voice runtime (Pipecat + Gemini Live). Install with:  pip install -e ".[voice]"
+# All wheels, no native build / system packages:
+#   google  -> Gemini Live service (pins google-genai<2)
+#   silero  -> on-device VAD       webrtc -> browser audio (aiortc)
+#   runner  -> dev server + prebuilt browser UI (fastapi/uvicorn)
+# Pinned to 1.3.x so the resolver can't backtrack into the old 0.0.x series.
+# (Prefer a mic instead of the browser? add the `local` extra: needs `brew install portaudio`.)
+voice = [
+    "pipecat-ai[google,silero,webrtc,runner]>=1.3,<2",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["evals"]
+markers = [
+    "live: test makes real Gemini API calls (needs GOOGLE_API_KEY + network)",
+]
+
+# ---------------------------------------------------------------------------
+# How to run evals
+# ---------------------------------------------------------------------------
+# Offline only (no keys needed, ~10s):
+#   pytest -m "not live"
+#
+# Full suite via pytest (results shown in terminal only):
+#   pytest
+#
+# Full suite + upload to Confident AI dashboard (needs deepeval login):
+#   deepeval test run evals/deepeval/
+#
+# Force offline even when a key is present:
+#   deepeval test run evals/deepeval/ -m "not live"
+# ---------------------------------------------------------------------------

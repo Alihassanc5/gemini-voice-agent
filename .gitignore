@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# venv
+.venv/
+venv/
+
+# env / secrets
+.env
+.env.local
+
+# DeepEval artifacts
+.deepeval/
+.deepeval-cache.json
+deepeval-cache.json
+temp_test_run_data.json
+
+# pytest
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
