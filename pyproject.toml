@@ -30,6 +30,10 @@ eval = [
 voice = [
     "pipecat-ai[google,silero,webrtc,runner]>=1.3,<2",
 ]
+# Layer-2 sim platform (Cekura). Install with:  pip install -e ".[sim]"
+sim = [
+    "requests>=2.31.0",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
